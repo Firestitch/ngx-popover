@@ -1,24 +1,30 @@
-$arrow-size: 10px;
-$arrow-offset: -3;
-$dark-arrow-color: rgb(223 223 223 / 25%);
+// The wrapper's padding, which is where the arrow sits
+$wrapper-padding: 6px;
+$edge-width: 1px;
+$radius: 6px;
+// The side of the square that, turned 45 degrees, is the arrow
+$arrow-size: 14px;
+// The arrow's centre sits on the inside of the panel's edge, so its two outer
+// sides start exactly where the panel's edge does
+$arrow-inset: $wrapper-padding + $edge-width - $arrow-size * 0.5;
+// How far past its centre line the arrow is kept, so it always covers the
+// panel's edge under it, whatever the page zoom rounds the pixels to
+$arrow-overlap: 1.5px;
 $dark-theme-color: #707070;
 
-// THE POPOVER'S OWN SHADES, LIGHT AS THEY ALWAYS WERE, AND @firestitch/style's
-// TOKENS ON A DARK PAGE.
+// THE POPOVER'S OWN SHADES: LIGHT LITERALS, AND @firestitch/style's TOKENS ON A
+// DARK PAGE.
 //
 // The panel and its arrow read these rather than a literal, so a dark page
-// (<html> marked by FsColorScheme) re-paints the popover with nothing set by
-// the app: it was white under the page's light ink, so its text vanished. On
-// the dark page the panel is the page's own surface, so a hairline edge (and
-// the arrow's outline in the same line) lifts it off the page where the
-// shadow does not show. The wrapper's own theme: 'dark' keeps its grey. The
+// (<html> marked by FsColorScheme) re-paints the popover with nothing set by the
+// app. The edge runs round the panel and on round the arrow's two outer sides,
+// in one line, so the arrow reads as part of the panel on either page. The
 // fallbacks are @firestitch/style's own dark values, so an app marked dark on an
 // older style package still gets a dark panel rather than a transparent one.
 :host {
   --fs-popover-fill: #fff;
   --fs-popover-ink: #1b1b1b;
-  --fs-popover-edge: transparent;
-  --fs-popover-arrow-edge: #{$dark-arrow-color};
+  --fs-popover-edge: rgba(0, 0, 0, 0.12);
 }
 
 :host-context(.theme-dark),
@@ -26,12 +32,19 @@ $dark-theme-color: #707070;
   --fs-popover-fill: var(--fs-surface-background, #232428);
   --fs-popover-ink: var(--fs-color-text, #E8EDEC);
   --fs-popover-edge: var(--fs-hairline, rgba(255, 255, 255, 0.22));
-  --fs-popover-arrow-edge: var(--fs-hairline, rgba(255, 255, 255, 0.22));
 }
 
 .wrapper {
-  padding: 6px;
+  position: relative;
+  padding: $wrapper-padding;
   animation: fadeIn ease 0.2s;
+
+  // theme: 'dark' keeps its own grey on either page, with no edge
+  &.theme-dark {
+    --fs-popover-fill: #{$dark-theme-color};
+    --fs-popover-ink: #fff;
+    --fs-popover-edge: transparent;
+  }
 
   &.hidden {
     display: none;
@@ -39,20 +52,13 @@ $dark-theme-color: #707070;
 
   .popover-content {
     background: var(--fs-popover-fill);
-    outline: 1px solid var(--fs-popover-edge);
-    outline-offset: -1px;
-    border-radius: 4px;
-    padding: 8px;
+    border: $edge-width solid var(--fs-popover-edge);
+    border-radius: $radius;
+    padding: 8px - $edge-width;
     color: var(--fs-popover-ink);
     box-sizing: border-box;
     overflow: auto;
     max-height: var(--fs-popover-max-height, calc(100vh - 100px));
-  }
-
-  &.theme-dark .popover-content {
-    background-color: $dark-theme-color;
-    outline-color: transparent;
-    color: #fff;
   }
 
   &.size-small .popover-content {
@@ -62,113 +68,58 @@ $dark-theme-color: #707070;
   &.size-tiny .popover-content {
     font-size: 70%;
   }
-
-  .fs-popover-arrow {
-    width: 0;
-    height: 0;
-    font-size: 0;
-    line-height: 0;
-    position: absolute;
-    z-index: 200;
-    z-index: 1;
-
-    &.dark {
-      z-index: 0;
-    }
-  }
 }
 
-::ng-deep {
+// THE ARROW IS ONE PIECE WITH THE PANEL: a square in the panel's fill, turned
+// 45 degrees, laid over the panel's edge. Its two outer sides carry the edge
+// and its inner half is cut away just past the centre line, so it covers the
+// panel's edge where it joins (the edge never runs across it) but never the
+// content. Painted after the panel's border, being positioned.
+.fs-popover-arrow {
+  position: absolute;
+  z-index: 1;
+  width: $arrow-size;
+  height: $arrow-size;
+  box-sizing: border-box;
+  background: var(--fs-popover-fill);
+  border: $edge-width solid transparent;
+  transform: rotate(45deg);
+}
 
-  .fs-popover-top, .fs-popover-bottom {
-    .fs-popover-arrow {
-      border-left: $arrow-size solid transparent;
-      border-right: $arrow-size solid transparent;
-    }
-  }
+// Below the host: the arrow on the panel's top, pointing up
+:host-context(.fs-popover-bottom) .fs-popover-arrow {
+  top: $arrow-inset;
+  left: calc(50% - #{$arrow-size * 0.5});
+  border-top-color: var(--fs-popover-edge);
+  border-left-color: var(--fs-popover-edge);
+  clip-path: polygon(0 0, 100% 0, 100% $arrow-overlap, $arrow-overlap 100%, 0 100%);
+}
 
-  .fs-popover-left, .fs-popover-right {
-    .fs-popover-arrow {
-      border-top: $arrow-size solid transparent;
-      border-bottom: $arrow-size solid transparent;
-    }
-  }
+// Above the host: the arrow on the panel's bottom, pointing down
+:host-context(.fs-popover-top) .fs-popover-arrow {
+  bottom: $arrow-inset;
+  left: calc(50% - #{$arrow-size * 0.5});
+  border-right-color: var(--fs-popover-edge);
+  border-bottom-color: var(--fs-popover-edge);
+  clip-path: polygon(100% 100%, 0 100%, 0 calc(100% - #{$arrow-overlap}), calc(100% - #{$arrow-overlap}) 0, 100% 0);
+}
 
-  .fs-popover-top {
-    .fs-popover-arrow {
-      bottom: $arrow-offset + px;
-      left: calc(50% - #{$arrow-size});
-      border-top: $arrow-size solid var(--fs-popover-fill);
+// Right of the host: the arrow on the panel's left, pointing left
+:host-context(.fs-popover-left) .fs-popover-arrow {
+  left: $arrow-inset;
+  top: calc(50% - #{$arrow-size * 0.5});
+  border-bottom-color: var(--fs-popover-edge);
+  border-left-color: var(--fs-popover-edge);
+  clip-path: polygon(0 0, $arrow-overlap 0, 100% calc(100% - #{$arrow-overlap}), 100% 100%, 0 100%);
+}
 
-      &.dark {
-        border-top-color: var(--fs-popover-arrow-edge);
-        bottom: $arrow-offset - 1px;
-      }
-    }
-  }
-
-  .fs-popover-bottom {
-    .fs-popover-arrow {
-      top: $arrow-offset + px;
-      left: calc(50% - #{$arrow-size});
-      border-bottom: $arrow-size solid var(--fs-popover-fill);
-
-      &.dark {
-        border-bottom-color: var(--fs-popover-arrow-edge);
-        top: $arrow-offset - 1px;
-      }
-    }
-  }
-
-  .fs-popover-left {
-    .fs-popover-arrow {
-      left: $arrow-offset + px;
-      top: calc(50% - #{$arrow-size});
-      border-right: $arrow-size solid var(--fs-popover-fill);
-
-      &.dark {
-        border-right-color: var(--fs-popover-arrow-edge);
-        left: $arrow-offset - 1px;
-      }
-    }
-  }
-
-  .fs-popover-right {
-    .fs-popover-arrow {
-      right: $arrow-offset + px;
-      top: calc(50% - #{$arrow-size});
-      border-left: $arrow-size solid var(--fs-popover-fill);
-
-      &.dark {
-        border-left-color: var(--fs-popover-arrow-edge);
-        right: $arrow-offset - 1px;
-      }
-    }
-  }
-
-
-  .fs-popover-bottom .wrapper.theme-dark {
-    .fs-popover-arrow {
-      border-bottom-color: $dark-theme-color;
-    }
-  }
-
-  .fs-popover-left .wrapper.theme-dark {
-    .fs-popover-arrow {
-      border-right-color: $dark-theme-color;
-    }
-  }
-  .fs-popover-right .wrapper.theme-dark {
-    .fs-popover-arrow {
-      border-left-color: $dark-theme-color;
-    }
-  }
-
-  .fs-popover-top .wrapper.theme-dark {
-    .fs-popover-arrow {
-      border-top-color: $dark-theme-color;
-    }
-  }
+// Left of the host: the arrow on the panel's right, pointing right
+:host-context(.fs-popover-right) .fs-popover-arrow {
+  right: $arrow-inset;
+  top: calc(50% - #{$arrow-size * 0.5});
+  border-top-color: var(--fs-popover-edge);
+  border-right-color: var(--fs-popover-edge);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - #{$arrow-overlap}) 100%, 0 $arrow-overlap);
 }
 
 @keyframes fadeIn {
@@ -179,4 +130,3 @@ $dark-theme-color: #707070;
     opacity:1;
   }
 }
-
