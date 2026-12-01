@@ -1,0 +1,22 @@
+.example {
+  padding: 20px;
+}
+
+.campaign {
+  padding: 4px;
+
+  h3 {
+    margin: 10px 0 5px;
+  }
+}
+
+.name,
+.figure {
+  font-weight: 600;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 20px;
+}

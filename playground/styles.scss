@@ -11,3 +11,55 @@
 @include fs-drawer(mat.$m2-blue-palette);
 @include fs-popover(mat.$m2-blue-palette);
 @include fs-style.core();
+
+
+// A DARK PAGE, as an app draws one: Material's dark colours under the
+// `theme-dark` mark FsColorScheme puts on <html>, and the examples' own chrome
+// (component-tools paints it light) on the --fs-* tokens. fs-popover itself is
+// given nothing here: it reads the same mark and tokens on its own.
+$playground-dark-theme: mat.m2-define-dark-theme((
+  color: (
+    primary: mat.m2-define-palette(mat.$m2-blue-palette),
+    accent: mat.m2-define-palette(mat.$m2-blue-palette),
+  ),
+));
+
+.theme-dark {
+  @include mat.all-component-colors($playground-dark-theme);
+
+  body {
+    background: var(--fs-ground);
+    color: var(--fs-color-text);
+  }
+
+  .examples-h1,
+  .examples-h2 {
+    color: var(--fs-color-text);
+  }
+
+  .examples-h3,
+  .examples-list a {
+    color: var(--fs-color-text-muted);
+  }
+
+  fs-example {
+    .example-container {
+      background: var(--fs-surface-background);
+      color: var(--fs-color-text);
+    }
+
+    mat-toolbar {
+      background: var(--fs-surface-sunken);
+      color: var(--fs-color-text-muted);
+    }
+
+    .example-code {
+      border-bottom-color: var(--fs-hairline);
+    }
+  }
+
+  .hljs {
+    background: var(--fs-color-hover) !important;
+    color: var(--fs-color-text) !important;
+  }
+}

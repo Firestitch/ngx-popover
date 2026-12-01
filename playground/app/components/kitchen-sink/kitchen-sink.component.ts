@@ -9,6 +9,7 @@ import { MatSelect } from '@angular/material/select';
 import { FsPopoverDirective } from '../../../../src/app/directives/popover.directive';
 
 import { Position } from './../../../../src/app/enums/position';
+import { ColorSchemeToggleComponent } from '../color-scheme-toggle';
 import { PopoverContentWithMenuComponent } from './popover-content-with-menu/popover-content-with-menu.component';
 import { PopoverContentComponent } from './popover-content/popover-content.component';
 
@@ -18,7 +19,7 @@ import { PopoverContentComponent } from './popover-content/popover-content.compo
   templateUrl: './kitchen-sink.component.html',
   styleUrls: ['./kitchen-sink.component.scss'],
   standalone: true,
-  imports: [PopoverContentComponent, PopoverContentWithMenuComponent, MatButton, FsPopoverDirective, MatFormField, MatSelect, FormsModule, MatOption],
+  imports: [ColorSchemeToggleComponent, PopoverContentComponent, PopoverContentWithMenuComponent, MatButton, FsPopoverDirective, MatFormField, MatSelect, FormsModule, MatOption],
 })
 export class KitchenSinkComponent {
 

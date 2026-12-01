@@ -1,0 +1,13 @@
+<mat-button-toggle-group
+    [ngModel]="colorScheme.colorScheme()"
+    (ngModelChange)="colorScheme.set($event)">
+  <mat-button-toggle [value]="'light'">
+    Light
+  </mat-button-toggle>
+  <mat-button-toggle [value]="'dark'">
+    Dark
+  </mat-button-toggle>
+  <mat-button-toggle [value]="'system'">
+    System
+  </mat-button-toggle>
+</mat-button-toggle-group>

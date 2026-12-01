@@ -1,0 +1,91 @@
+<ng-template #campaign>
+  <div class="campaign">
+    <div class="fs-row.gap-sm">
+      <span class="name">
+        Spring launch
+      </span>
+      <fs-chip
+          [size]="'small'"
+          [backgroundColor]="'#dcfce7'">
+        Delivering
+      </fs-chip>
+    </div>
+    <div class="small">
+      Search · US · 01
+    </div>
+    <h3>
+      Nov 23 to Nov 29
+    </h3>
+    <div class="figures">
+      @for (figure of figures; track figure.name) {
+        <div>
+          <div class="small">
+            {{ figure.name }}
+          </div>
+          <div class="figure">
+            {{ figure.value | number }}
+          </div>
+          <div class="small">
+            {{ figure.allTime }} all time
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>
+<div class="fs-column.gap-md example">
+  <color-scheme-toggle></color-scheme-toggle>
+  <div class="fs-row.gap-sm.wrap">
+    <button
+        mat-stroked-button
+        type="button"
+        class="figures-hover"
+        fsPopover
+        [template]="campaign"
+        [maxWidth]="460"
+        [indication]="false">
+      Figures
+    </button>
+    <button
+        mat-stroked-button
+        type="button"
+        class="figures-panel"
+        fsPopover
+        [panel]="true"
+        [template]="campaign"
+        [maxWidth]="460"
+        [indication]="false">
+      Figures panel
+    </button>
+    <button
+        mat-stroked-button
+        type="button"
+        class="text-north"
+        fsPopover
+        [position]="Position.North"
+        [indication]="false"
+        [text]="'Text takes the page\'s ink: dark on a light page, light on a dark one.'">
+      Text, north
+    </button>
+    <button
+        mat-stroked-button
+        type="button"
+        class="theme-dark-input"
+        fsPopover
+        [theme]="'dark'"
+        [indication]="false"
+        [text]="'theme: \'dark\' keeps its own grey on either page.'">
+      theme: 'dark'
+    </button>
+    <span
+        class="indicated"
+        fsPopover
+        [position]="Position.East"
+        [text]="'An indicated host, east.'">
+      Indicated, east
+    </span>
+  </div>
+  <div class="small">
+    The panel and its arrow read the page's surface, ink and hairline, so a dark page needs nothing set on the popover.
+  </div>
+</div>
